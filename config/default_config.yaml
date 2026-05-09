@@ -1,0 +1,120 @@
+# FedOptiVision Default Configuration
+# Associated with: "FedOptiVision: Privacy-Preserving Federated Continual Learning
+# for Multimodal Ophthalmic Diagnosis", The Visual Computer, 2025.
+
+# ─── Federated Learning ──────────────────────────────────────────────────────
+federated:
+  num_nodes: 10                    # K: total number of federated nodes
+  communication_rounds: 100        # T: total federated communication rounds
+  local_epochs: 5                  # E: local training epochs per round
+  aggregation: fedavg              # aggregation strategy: fedavg | fedprox
+  min_nodes_per_round: 8           # minimum nodes required to proceed with aggregation
+  node_sample_fraction: 1.0        # fraction of nodes sampled per round
+
+# ─── Differential Privacy ────────────────────────────────────────────────────
+privacy:
+  enable_dp: true
+  noise_multiplier: 1.1            # sigma: calibrated for epsilon=2.1 at delta=1e-5
+  max_grad_norm_fundus: 1.0        # C: clipping norm for fundus encoder gradients
+  max_grad_norm_oct: 0.8           # C: clipping norm for OCT encoder gradients
+  max_grad_norm_slitlamp: 1.0      # C: clipping norm for slit-lamp encoder gradients
+  target_delta: 1.0e-5             # delta for (epsilon, delta)-DP guarantee
+  accountant: rdp                  # privacy accountant: rdp | gdp
+
+# ─── Model Architecture ──────────────────────────────────────────────────────
+model:
+  # Fundus encoder
+  fundus_encoder: efficientnet_v2_s   # timm model name
+  fundus_input_size: [3, 512, 512]
+  fundus_embedding_dim: 1280
+
+  # OCT encoder
+  oct_encoder: vit_base_patch16_224
+  oct_input_size: [1, 224, 224]
+  oct_embedding_dim: 768
+
+  # Slit-lamp encoder
+  slitlamp_backbone: resnet18
+  slitlamp_lstm_hidden: 512
+  slitlamp_lstm_layers: 2
+  slitlamp_bidirectional: true
+  slitlamp_embedding_dim: 1024
+  slitlamp_sequence_length: 16    # T frames per slit-lamp clip
+
+  # Fusion
+  fusion_dim: 512                  # shared latent space dimension
+  attention_hidden_dim: 256
+
+  # Meta-classifier
+  classifier_dims: [512, 256, 128] # hidden layer sizes
+  classifier_dropout: [0.4, 0.3]
+  num_classes: 9                   # base disease classes (expanded via CL)
+
+  # Domain-Adaptive Normalization
+  dan_enabled: true
+
+# ─── Continual Learning (EWC) ────────────────────────────────────────────────
+continual_learning:
+  enable_ewc: true
+  ewc_lambda: 5000                 # consolidation strength hyperparameter
+  fisher_sample_size: 200          # samples used to estimate Fisher information
+  cl_rounds: 4                     # number of incremental disease expansion rounds
+  classes_per_round: 3             # new classes added per expansion round
+
+# ─── Training ────────────────────────────────────────────────────────────────
+training:
+  optimizer: adamw
+  lr_min: 5.0e-5
+  lr_max: 1.0e-3
+  lr_schedule: triangular2         # cyclical LR schedule mode
+  weight_decay: 0.01
+  mixed_precision: true            # FP16 training
+
+  # Batch sizes per modality
+  batch_size_fundus: 32
+  batch_size_oct: 16
+  batch_size_slitlamp: 8
+
+  # Loss
+  focal_gamma: 2.0
+  label_smoothing: 0.1
+  focal_alpha: 0.25
+
+  seed: 42
+
+# ─── Evaluation ──────────────────────────────────────────────────────────────
+evaluation:
+  protocol: federated_cv           # federated_cv | holdout
+  num_folds: 5
+  metrics: [accuracy, f1_macro, auc, map]
+
+# ─── Explainability ──────────────────────────────────────────────────────────
+explainability:
+  enable_gradcam: true
+  enable_shap: true
+  shap_num_perturbations: 50
+  gradcam_layer: layer4            # target layer for Grad-CAM in fundus encoder
+
+# ─── Data ────────────────────────────────────────────────────────────────────
+data:
+  data_root: data/
+  datasets:
+    - eyepacs
+    - aptos
+    - oct2017
+    - rfmid
+    - rimone
+  image_size: 512
+  normalize_mean: [0.485, 0.456, 0.406]
+  normalize_std: [0.229, 0.224, 0.225]
+  num_workers: 4
+  pin_memory: true
+
+# ─── Logging ─────────────────────────────────────────────────────────────────
+logging:
+  use_wandb: false
+  project_name: FedOptiVision
+  log_interval: 10                 # log every N rounds
+  save_checkpoint_every: 10
+  checkpoint_dir: checkpoints/
+  results_dir: results/

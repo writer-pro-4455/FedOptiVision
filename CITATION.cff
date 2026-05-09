@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "FedOptiVision: Privacy-Preserving Federated Continual Learning for Multimodal Ophthalmic Diagnosis"
+authors:
+  - family-names: "P"
+    given-names: "Sobiyaa"
+    affiliation: "Bannari Amman Institute of Technology, Sathyamangalam, Tamil Nadu, India"
+    email: "sobiyaa@bitsathy.ac.in"
+repository-code: "https://github.com/sobiyaa/FedOptiVision"
+license: MIT
+version: "1.0.0"
+date-released: "2025-01-01"
+keywords:
+  - federated learning
+  - ophthalmic diagnosis
+  - multimodal deep learning
+  - continual learning
+  - differential privacy
+  - explainable AI
+  - domain adaptation
+  - medical imaging
+preferred-citation:
+  type: article
+  title: "FedOptiVision: Privacy-Preserving Federated Continual Learning for Multimodal Ophthalmic Diagnosis"
+  authors:
+    - family-names: "P"
+      given-names: "Sobiyaa"
+  journal: "The Visual Computer"
+  year: 2025
+  notes: "Under review"
